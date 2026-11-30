@@ -73,7 +73,10 @@ def format_table(
         "",
         f"{'Metric':<26} {'Symmetric Mean':>16} {'Newsvendor Q*':>16} {'Delta':>14}",
         "-" * 76,
-        f"{'RMSE (symmetric)':<26} {sym.rmse:>16.4f} {qnt.rmse:>16.4f} {qnt.rmse - sym.rmse:>+14.4f}",
+        (
+            f"{'RMSE (symmetric)':<26} {sym.rmse:>16.4f} "
+            f"{qnt.rmse:>16.4f} {qnt.rmse - sym.rmse:>+14.4f}"
+        ),
         (
             f"{'WAPE % (symmetric)':<26} {sym.wape_pct:>16.2f} {qnt.wape_pct:>16.2f} "
             f"{qnt.wape_pct - sym.wape_pct:>+14.2f}"

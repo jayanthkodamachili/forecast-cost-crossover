@@ -1,0 +1,31 @@
+{
+  "experiment": "exp1_mape_vs_cost_paradox",
+  "rows_total": 72000,
+  "test_rows": 21600,
+  "total_skus": 120,
+  "skus_where_quantile_lost": 13,
+  "symmetric": {
+    "rmse": 13.4868,
+    "wape_pct": 41.8,
+    "mae": 8.9464,
+    "underage_cost_usd": 923982.55,
+    "overage_cost_usd": 395381.22,
+    "total_cost_usd": 1319363.77
+  },
+  "quantile": {
+    "rmse": 18.6592,
+    "wape_pct": 58.59,
+    "mae": 12.5377,
+    "underage_cost_usd": 462873.68,
+    "overage_cost_usd": 482742.84,
+    "total_cost_usd": 945616.52
+  },
+  "deltas": {
+    "rmse_delta": 5.1724,
+    "wape_delta_pp": 16.79,
+    "underage_cost_delta_usd": -461108.87,
+    "overage_cost_delta_usd": 87361.62,
+    "net_cost_savings_usd": 373747.25,
+    "cost_reduction_pct": 28.33
+  }
+}

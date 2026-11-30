@@ -1,0 +1,65 @@
+{
+  "experiment": "exp3_tier_and_archetype_breakdown",
+  "total_skus": 120,
+  "losing_skus_total": 13,
+  "by_abc_tier": [
+    {
+      "abc_tier": "A",
+      "sku_count": 38,
+      "sym_cost_usd": 891385.16,
+      "qnt_cost_usd": 593513.57,
+      "net_savings_usd": 297871.59,
+      "losing_skus": 0
+    },
+    {
+      "abc_tier": "B",
+      "sku_count": 32,
+      "sym_cost_usd": 265961.42,
+      "qnt_cost_usd": 207077.93,
+      "net_savings_usd": 58883.49,
+      "losing_skus": 3
+    },
+    {
+      "abc_tier": "C",
+      "sku_count": 50,
+      "sym_cost_usd": 162017.17,
+      "qnt_cost_usd": 145025.0,
+      "net_savings_usd": 16992.17,
+      "losing_skus": 10
+    }
+  ],
+  "by_archetype": [
+    {
+      "archetype": "high_margin_volatile",
+      "sku_count": 36,
+      "sym_cost_usd": 865053.43,
+      "qnt_cost_usd": 576315.76,
+      "net_savings_usd": 288737.67,
+      "losing_skus": 0
+    },
+    {
+      "archetype": "long_tail_lumpy",
+      "sku_count": 24,
+      "sym_cost_usd": 63298.19,
+      "qnt_cost_usd": 57790.32,
+      "net_savings_usd": 5507.87,
+      "losing_skus": 3
+    },
+    {
+      "archetype": "perishable_high_holding",
+      "sku_count": 30,
+      "sym_cost_usd": 298848.77,
+      "qnt_cost_usd": 219883.06,
+      "net_savings_usd": 78965.71,
+      "losing_skus": 0
+    },
+    {
+      "archetype": "steady_staple",
+      "sku_count": 30,
+      "sym_cost_usd": 92163.36,
+      "qnt_cost_usd": 91627.36,
+      "net_savings_usd": 536.0,
+      "losing_skus": 10
+    }
+  ]
+}
