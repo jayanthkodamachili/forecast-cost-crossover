@@ -1,0 +1,31 @@
+# Policy configuration for forecast-cost-crossover.
+# All economic ratios, quantile calibration bounds, and ABC-XYZ thresholds live here.
+
+seed: 20261202
+
+catalog:
+  num_skus: 120
+  num_days: 600
+  train_days: 420
+  test_days: 180
+  start_date: "2024-01-01"
+
+model:
+  ridge_alpha: 1.5
+  min_residual_window: 28
+  # Cap critical fractile inside (min_q, max_q) to avoid extreme tail instability
+  min_quantile: 0.08
+  max_quantile: 0.96
+
+economics:
+  # Default override = null uses each SKU's archetype-specific underage/overage costs.
+  # Setting a positive float overrides c_u / c_o uniformly across the catalog for sweeps.
+  cost_ratio_override: null
+  # Per-unit overage cost baseline when ratio override is active
+  override_overage_cost_usd: 1.50
+
+abc_xyz:
+  abc_a_cutoff: 0.70
+  abc_b_cutoff: 0.90
+  xyz_x_cv_max: 0.45
+  xyz_y_cv_max: 0.90
