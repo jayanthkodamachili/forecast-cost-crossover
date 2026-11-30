@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>forecast-cost-crossover | Interactive Audit Explorer</title>
+  <style>
+    :root {
+      --bg: #0f172a; --card: #1e293b; --border: #334155; --text: #e2e8f0;
+      --muted: #94a3b8; --amber: #fbbf24; --blue: #38bdf8; --green: #34d399; --red: #f87171;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg); color: var(--text); line-height: 1.55;
+    }
+    .wrap { max-width: 1100px; margin: 0 auto; padding: 32px 20px 64px; }
+    header { border-bottom: 1px solid var(--border); padding-bottom: 20px; margin-bottom: 24px; }
+    h1 { margin: 0 0 8px; font-size: 2rem; color: var(--amber); }
+    .lead { color: var(--muted); max-width: 820px; margin: 0; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 16px; margin: 24px 0; }
+    .kpi { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 16px; }
+    .kpi-label { font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); }
+    .kpi-val { font-size: 1.6rem; font-weight: 700; margin-top: 6px; }
+    .bad { color: var(--red); } .good { color: var(--green); } .warn { color: var(--amber); }
+    .tabs { display: flex; flex-wrap: wrap; gap: 8px; margin: 24px 0 16px; }
+    .tab {
+      background: var(--card); color: var(--text); border: 1px solid var(--border);
+      padding: 8px 14px; border-radius: 8px; cursor: pointer; font-weight: 600;
+    }
+    .tab.active { background: var(--amber); color: #0f172a; border-color: var(--amber); }
+    .panel { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 20px; }
+    table { width: 100%; border-collapse: collapse; margin-top: 12px; font-size: 0.92rem; }
+    th, td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--border); }
+    th { color: var(--muted); font-weight: 600; }
+    .num { text-align: right; font-variant-numeric: tabular-nums; }
+    input[type="text"] {
+      background: #0f172a; color: var(--text); border: 1px solid var(--border);
+      padding: 7px 10px; border-radius: 6px;
+    }
+    footer { margin-top: 32px; color: var(--muted); font-size: 0.85rem; }
+    a { color: var(--blue); }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <h1>forecast-cost-crossover</h1>
+      <p class="lead">
+        A symmetric forecast accuracy metric like MAPE or RMSE weights an over-forecast and an
+        under-forecast identically, so it cannot tell whether a more accurate model actually lowers
+        total inventory holding plus stockout cost.
+      </p>
+    </header>
+
+    <section class="grid" id="kpi-grid"></section>
+
+    <div class="tabs">
+      <button class="tab active" data-tab="exp1">Exp 1: WAPE vs. Cost Paradox</button>
+      <button class="tab" data-tab="exp2">Exp 2: Cost-Ratio Dead Zone</button>
+      <button class="tab" data-tab="exp3">Exp 3: Archetypes &amp; ABC Tiers</button>
+    </div>
+
+    <section class="panel" id="panel-content"></section>
+
+    <footer>
+      Generated offline from <code>docs/metrics.json</code> and <code>docs/experiments/*.json</code>.
+      Reproduce with <code>make verify</code>.
+      <a href="https://github.com/jayanthkodamachili/forecast-cost-crossover">View repository on GitHub</a>.
+    </footer>
+  </div>
+
+  <script>
+    const DATA = __EMBEDDED_JSON__;
+    const fmtUsd = (n) => "$" + Number(n).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+
+    function renderKpis() {
+      const m = DATA.metrics;
+      const items = [
+        { label: "WAPE Penalty (Deceptive)", val: "+" + m.wape_delta_pp.toFixed(2) + " pp worse", cls: "bad" },
+        { label: "180-Day Net Savings", val: fmtUsd(m.net_cost_savings_usd), cls: "good" },
+        { label: "Skewed Dead Zone", val: "c_u/c_o = " + m.dead_zone_ratio + " (" + m.dead_zone_losing_skus + "/120 lose)", cls: "warn" },
+        { label: "Mixed Losing SKUs", val: m.losing_skus_mixed + " / " + m.total_skus, cls: "warn" },
+        { label: "Verified Suite", val: m.tests_total + " tests (" + m.coverage_line_pct + "%)", cls: "" }
+      ];
+      document.getElementById("kpi-grid").innerHTML = items.map(i => `
+        <div class="kpi">
+          <div class="kpi-label">${i.label}</div>
+          <div class="kpi-val ${i.cls}">${i.val}</div>
+        </div>`).join("");
+    }
+
+    function renderExp1() {
+      const e = DATA.e1;
+      return `
+        <h2>Experiment 1: Symmetric WAPE/RMSE vs. Asymmetric Inventory Cost (${e.rows_total.toLocaleString()} rows)</h2>
+        <table>
+          <thead><tr><th>Metric</th><th class="num">Symmetric Mean</th><th class="num">Newsvendor Q*</th><th class="num">Delta</th></tr></thead>
+          <tbody>
+            <tr><td>RMSE (symmetric)</td><td class="num">${e.symmetric.rmse}</td><td class="num">${e.quantile.rmse}</td><td class="num bad">+${e.deltas.rmse_delta}</td></tr>
+            <tr><td>WAPE % (symmetric)</td><td class="num">${e.symmetric.wape_pct}%</td><td class="num">${e.quantile.wape_pct}%</td><td class="num bad">+${e.deltas.wape_delta_pp} pp</td></tr>
+            <tr><td>Underage Cost ($)</td><td class="num">${fmtUsd(e.symmetric.underage_cost_usd)}</td><td class="num">${fmtUsd(e.quantile.underage_cost_usd)}</td><td class="num good">${fmtUsd(e.deltas.underage_cost_delta_usd)}</td></tr>
+            <tr><td>Overage Cost ($)</td><td class="num">${fmtUsd(e.symmetric.overage_cost_usd)}</td><td class="num">${fmtUsd(e.quantile.overage_cost_usd)}</td><td class="num warn">+${fmtUsd(e.deltas.overage_cost_delta_usd)}</td></tr>
+            <tr><td><strong>Total Inventory Cost ($)</strong></td><td class="num"><strong>${fmtUsd(e.symmetric.total_cost_usd)}</strong></td><td class="num"><strong>${fmtUsd(e.quantile.total_cost_usd)}</strong></td><td class="num good"><strong>-${fmtUsd(e.deltas.net_cost_savings_usd)} (${e.deltas.cost_reduction_pct}%)</strong></td></tr>
+          </tbody>
+        </table>`;
+    }
+
+    function renderExp2() {
+      const rows = DATA.e2.sweep.map(r => `
+        <tr>
+          <td>${r.cost_ratio}</td>
+          <td class="num">${r.critical_fractile}</td>
+          <td class="num">${fmtUsd(r.sym_total_cost_usd)}</td>
+          <td class="num">${fmtUsd(r.qnt_total_cost_usd)}</td>
+          <td class="num ${r.savings_pct < 1.0 ? 'warn' : 'good'}">+${fmtUsd(r.net_cost_savings_usd)} (${r.savings_pct}%)</td>
+          <td class="num ${r.skus_where_quantile_lost >= 40 ? 'bad' : ''}">${r.skus_where_quantile_lost} / 120</td>
+        </tr>`).join("");
+      return `
+        <h2>Experiment 2: Cost-Ratio Sweep (Exposing the Right-Skewed Dead Zone at c_u/c_o = ${DATA.e2.dead_zone_ratio})</h2>
+        <table>
+          <thead><tr><th>c_u / c_o</th><th class="num">q*</th><th class="num">Symmetric Cost</th><th class="num">Quantile Cost</th><th class="num">Net Savings</th><th class="num">Losing SKUs</th></tr></thead>
+          <tbody>${rows}</tbody>
+        </table>`;
+    }
+
+    function renderExp3(q = "") {
+      const filtered = DATA.e3.by_archetype.filter(a => a.archetype.toLowerCase().includes(q.toLowerCase()));
+      const rows = filtered.map(a => `
+        <tr>
+          <td><code>${a.archetype}</code></td>
+          <td class="num">${a.sku_count}</td>
+          <td class="num">${fmtUsd(a.sym_cost_usd)}</td>
+          <td class="num">${fmtUsd(a.qnt_cost_usd)}</td>
+          <td class="num good">${fmtUsd(a.net_savings_usd)}</td>
+          <td class="num warn">${a.losing_skus} / ${a.sku_count}</td>
+        </tr>`).join("");
+      return `
+        <h2>Experiment 3: Economic Archetype Breakdown</h2>
+        <div style="margin-bottom:12px;">
+          <label for="arch-filter">Filter archetype: </label>
+          <input id="arch-filter" type="text" value="${q}" placeholder="e.g. staple, perishable..." />
+        </div>
+        <table>
+          <thead><tr><th>Archetype</th><th class="num">SKUs</th><th class="num">Symmetric Cost</th><th class="num">Quantile Cost</th><th class="num">Net Savings</th><th class="num">Losing SKUs</th></tr></thead>
+          <tbody>${rows}</tbody>
+        </table>`;
+    }
+
+    function showTab(name) {
+      const el = document.getElementById("panel-content");
+      if (name === "exp1") el.innerHTML = renderExp1();
+      if (name === "exp2") el.innerHTML = renderExp2();
+      if (name === "exp3") {
+        el.innerHTML = renderExp3();
+        document.getElementById("arch-filter").addEventListener("input", (ev) => {
+          const val = ev.target.value;
+          el.innerHTML = renderExp3(val);
+          const inp = document.getElementById("arch-filter");
+          inp.focus();
+          inp.setSelectionRange(val.length, val.length);
+        });
+      }
+    }
+
+    document.querySelectorAll(".tab").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".tab").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        showTab(btn.dataset.tab);
+      });
+    });
+
+    renderKpis();
+    showTab("exp1");
+  </script>
+</body>
+</html>

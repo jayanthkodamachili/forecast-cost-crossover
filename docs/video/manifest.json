@@ -1,0 +1,16 @@
+{
+  "segments": [
+    {
+      "title": "Mixed economics: WAPE +16.79 pp worse, yet saves $373,747.25",
+      "command": "python3 -m forecast_cost_crossover.cli compare --policy config/default_policy.yaml",
+      "exit_code": 0,
+      "wall_time_sec": 0.986
+    },
+    {
+      "title": "Skewed dead zone (c_u/c_o = 1.3): 54/120 SKUs lose, only 0.24% gain",
+      "command": "python3 -m forecast_cost_crossover.cli compare --policy config/default_policy.yaml --cost-ratio 1.3",
+      "exit_code": 0,
+      "wall_time_sec": 1.043
+    }
+  ]
+}

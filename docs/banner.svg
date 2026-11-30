@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="250" viewBox="0 0 1200 250">
+  <defs>
+    <linearGradient id="bgGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0f172a"/>
+      <stop offset="55%" stop-color="#1e1b4b"/>
+      <stop offset="100%" stop-color="#0f2937"/>
+    </linearGradient>
+    <linearGradient id="titleGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#fbbf24"/>
+      <stop offset="50%" stop-color="#f97316"/>
+      <stop offset="100%" stop-color="#38bdf8"/>
+    </linearGradient>
+  </defs>
+  <rect width="1200" height="250" rx="14" fill="url(#bgGrad)"/>
+  <rect x="2" y="2" width="1196" height="246" rx="12" fill="none" stroke="#312e81" stroke-width="2"/>
+  <g opacity="0.28" stroke="#fbbf24" stroke-width="2" fill="none">
+    <path d="M 810 195 Q 920 190 970 115 T 1135 52"/>
+    <path d="M 810 80 L 1135 190" stroke="#38bdf8" stroke-dasharray="6,6"/>
+    <circle cx="955" cy="133" r="8" fill="#fbbf24"/>
+  </g>
+  <text x="56" y="64" font-family="DejaVu Sans, Arial, sans-serif" font-size="14" font-weight="700" fill="#94a3b8" letter-spacing="2">INVENTORY FINOPS &amp; ASYMMETRIC FORECASTING AUDIT</text>
+  <text x="56" y="128" font-family="DejaVu Sans, Arial, sans-serif" font-size="48" font-weight="800" fill="url(#titleGrad)">forecast-cost-crossover</text>
+  <text x="56" y="172" font-family="DejaVu Sans, Arial, sans-serif" font-size="20" fill="#e2e8f0">Pinning the exact c_u / c_o cost ratio where higher-WAPE quantile forecasts</text>
+  <text x="56" y="202" font-family="DejaVu Sans, Arial, sans-serif" font-size="18" fill="#94a3b8">beat lower-RMSE point forecasts on total holding plus stockout dollars.</text>
+</svg>

@@ -1,0 +1,13 @@
+{
+  "screenshots": [
+    {
+      "file": "docs/screenshots/crossover_overview.png",
+      "source_data": [
+        "docs/metrics.json",
+        "docs/experiments/exp2_cost_ratio_crossover.json",
+        "docs/experiments/exp3_tier_and_archetype_breakdown.json"
+      ],
+      "legible_light_background": true
+    }
+  ]
+}
